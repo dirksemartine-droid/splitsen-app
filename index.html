@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<title>Splitsen oefenen</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f0f6ff;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+    }
+    .app {
+        background: #ffffff;
+        padding: 24px 28px;
+        border-radius: 20px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        text-align: center;
+        max-width: 520px;
+        width: 90%;
+    }
+    h1 { margin-top: 0; font-size: 28px; }
+    .instruction { font-size: 18px; margin-bottom: 10px; }
+    .sum { font-size: 36px; font-weight: bold; margin: 10px 0 16px; }
+    .dots-container {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 18px;
+    }
+    .dot {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: 2px solid #4a90e2;
+        box-sizing: border-box;
+    }
+    .dot.filled { background: #4a90e2; }
+    .choices {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+    .choice-btn {
+        font-size: 26px;
+        padding: 14px 0;
+        border-radius: 12px;
+        border: none;
+        cursor: pointer;
+        background: #ffe6a7;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .feedback { font-size: 22px; min-height: 30px; margin-bottom: 6px; }
+    .next-hint { font-size: 14px; color: #666; min-height: 18px; }
+    .correct { color: #1b9c4a; }
+    .wrong { color: #d64545; }
+    .menu-btn {
+        font-size: 18px;
+        padding: 10px 14px;
+        margin: 6px;
+        border-radius: 14px;
+        border: none;
+        cursor: pointer;
+        min-width: 150px;
+        background: #d2ebff;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .menu-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .menu-group-title {
+        font-size: 16px;
+        margin-top: 10px;
+        margin-bottom: 4px;
+        font-weight: bold;
+    }
+    .back-btn {
+        margin-top: 8px;
+        font-size: 16px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        border: none;
+        cursor: pointer;
+        background: #e3e3e3;
+    }
+    #exerciseScreen { display: none; }
+</style>
+</head>
+<body>
+<div class="app">
+
+    <!-- Startmenu -->
+    <div id="startScreen">
+        <h1>Splitsen oefenen</h1>
+        <p class="instruction">Kies wat je wilt oefenen:</p>
+
+        <div class="menu-group-title">🔢 Splitsen van een vast getal</div>
+        <div class="menu-grid">
+            <button class="menu-btn" onclick="startGameSingle(1)">Splitsen van 1</button>
+            <button class="menu-btn" onclick="startGameSingle(2)">Splitsen van 2</button>
+            <button class="menu-btn" onclick="startGameSingle(3)">Splitsen van 3</button>
+            <button class="menu-btn" onclick="startGameSingle(4)">Splitsen van 4</button>
+            <button class="menu-btn" onclick="startGameSingle(5)">Splitsen van 5</button>
+            <button class="menu-btn" onclick="startGameSingle(6)">Splitsen van 6</button>
+            <button class="menu-btn" onclick="startGameSingle(7)">Splitsen van 7</button>
+            <button class="menu-btn" onclick="startGameSingle(8)">Splitsen van 8</button>
+            <button class="menu-btn" onclick="startGameSingle(9)">Splitsen van 9</button>
+            <button class="menu-btn" onclick="startGameSingle(10)">Splitsen van 10</button>
+        </div>
+
+        <div class="menu-group-title">🎲 Door elkaar</div>
+        <div class="menu-grid">
+            <button class="menu-btn" onclick="startGameRange(1,5)">Door elkaar 1 t/m 5</button>
+            <button class="menu-btn" onclick="startGameRange(6,10)">Door elkaar 6 t/m 10</button>
+        </div>
+
+        <p style="font-size:14px; color:#666; margin-top:10px;">
+            Tip: begin met 1–5 en ga daarna naar 6–10 of losse getallen.
+        </p>
+    </div>
+
+    <!-- Oefenscherm -->
+    <div id="exerciseScreen">
+        <h1 id="titleHeading">Splitsen van <span id="totalSpan">10</span></h1>
+        <div class="instruction" id="instructionText">
+            Hoe maak je <span id="totalText">10</span>? Kies het goede getal.
+        </div>
+        <div class="sum" id="sum">? + ? = 10</div>
+
+        <div class="dots-container" id="dots"></div>
+        <div class="choices" id="choices"></div>
+
+        <div class="feedback" id="feedback"></div>
+        <div class="next-hint" id="nextHint"></div>
+
+        <button class="back-btn" onclick="goToMenu()">Terug naar keuze-menu</button>
+    </div>
+</div>
+
+<script>
+let total = 10;
+let firstNumber = 0;
+let mode = "single"; // 'single' of 'range'
+let minTotal = 1;
+let maxTotal = 10;
+
+// Terug naar menu
+function goToMenu() {
+    document.getElementById("exerciseScreen").style.display = "none";
+    document.getElementById("startScreen").style.display = "block";
+}
+
+// Start spel voor één vast getal
+function startGameSingle(newTotal) {
+    mode = "single";
+    total = newTotal;
+    document.getElementById("titleHeading").innerHTML = "Splitsen van <span id='totalSpan'>" + total + "</span>";
+    document.getElementById("instructionText").innerHTML = "Hoe maak je <span id='totalText'>" + total + "</span>? Kies het goede getal.";
+
+    document.getElementById("startScreen").style.display = "none";
+    document.getElementById("exerciseScreen").style.display = "block";
+
+    newExercise();
+}
+
+// Start spel voor een bereik, bv. 1–5 of 6–10
+function startGameRange(min, max) {
+    mode = "range";
+    minTotal = min;
+    maxTotal = max;
+
+    document.getElementById("titleHeading").textContent = "Splitsen door elkaar (" + minTotal + " t/m " + maxTotal + ")";
+    document.getElementById("instructionText").innerHTML = "We oefenen splitsingen van <strong>" + minTotal + " t/m " + maxTotal + "</strong>. Kijk goed en kies het goede getal.";
+
+    document.getElementById("startScreen").style.display = "none";
+    document.getElementById("exerciseScreen").style.display = "block";
+
+    newExercise();
+}
+
+// Nieuwe som
+function newExercise() {
+    if (mode === "range") {
+        // Kies willekeurig een totaal tussen minTotal en maxTotal
+        total = Math.floor(Math.random() * (maxTotal - minTotal + 1)) + minTotal;
+    }
+
+    // Voor de zekerheid titel/tekst updaten bij range-modus (totaal kan wisselen)
+    if (mode === "single") {
+        document.getElementById("titleHeading").innerHTML = "Splitsen van <span id='totalSpan'>" + total + "</span>";
+        document.getElementById("instructionText").innerHTML = "Hoe maak je <span id='totalText'>" + total + "</span>? Kies het goede getal.";
+    } else {
+        document.getElementById("instructionText").innerHTML =
+            "We oefenen splitsingen van <strong>" + minTotal + " t/m " + maxTotal +
+            "</strong>. Hoe maak je <span id='totalText'>" + total + "</span>? Kies het goede getal.";
+    }
+
+    // Kies willekeurig eerste getal tussen 0 en total
+    firstNumber = Math.floor(Math.random() * (total + 1));
+    document.getElementById("sum").innerText = firstNumber + " + ? = " + total;
+
+    renderDots();
+    renderChoices();
+
+    document.getElementById("feedback").innerText = "";
+    document.getElementById("feedback").className = "feedback";
+    document.getElementById("nextHint").innerText = "";
+}
+
+// Stippen tekenen
+function renderDots() {
+    const dotsContainer = document.getElementById("dots");
+    dotsContainer.innerHTML = "";
+
+    for (let i = 0; i < total; i++) {
+        const dot = document.createElement("div");
+        dot.classList.add("dot");
+        if (i < firstNumber) dot.classList.add("filled");
+        dotsContainer.appendChild(dot);
+    }
+}
+
+// Antwoordknoppen
+function renderChoices() {
+    const correct = total - firstNumber;
+    const minVal = 0;
+    const maxVal = total;
+
+    let options = [correct];
+
+    // Eerst unieke andere opties
+    while (options.length < 4 && options.length < (maxVal - minVal + 1)) {
+        let r = Math.floor(Math.random() * (maxVal - minVal + 1)) + minVal;
+        if (!options.includes(r)) options.push(r);
+    }
+
+    // Zo nodig aanvullen, ook als er dubbels ontstaan
+    while (options.length < 4) {
+        let r = Math.floor(Math.random() * (maxVal - minVal + 1)) + minVal;
+        options.push(r);
+    }
+
+    // Shuffle
+    for (let i = options.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [options[i], options[j]] = [options[j], options[i]];
+    }
+
+    const choicesDiv = document.getElementById("choices");
+    choicesDiv.innerHTML = "";
+
+    options.forEach(value => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.innerText = value;
+        btn.onclick = () => checkAnswer(value);
+        choicesDiv.appendChild(btn);
+    });
+}
+
+function checkAnswer(value) {
+    const correct = total - firstNumber;
+    const feedback = document.getElementById("feedback");
+    const nextHint = document.getElementById("nextHint");
+
+    if (value === correct) {
+        feedback.innerText = "✅ Goed zo!";
+        feedback.className = "feedback correct";
+        nextHint.innerText = "Nieuwe som komt zo...";
+        setTimeout(newExercise, 900);
+    } else {
+        feedback.innerText = "❌ Kijk goed naar de stippen.";
+        feedback.className = "feedback wrong";
+        nextHint.innerText = "";
+    }
+}
+</script>
+
+</body>
+</html>
